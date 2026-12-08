@@ -679,6 +679,33 @@ def test_agent_sandbox_uses_declared_allowlist_not_body_mentions(
     assert ('sandbox_mode = "read-only"' in role) is expected_read_only
 
 
+def test_code_review_canvas_uses_chat_and_preserves_review_workflow(upstream, tmp_path):
+    source = ".github/agents/coding-standards/code-review.agent.md"
+    canvas_tools = {"list_canvas_capabilities", "open_canvas", "invoke_canvas_action"}
+    write(
+        upstream,
+        source,
+        "---\nname: Code Review\ndescription: Review code\n"
+        f"tools: [read, {', '.join(sorted(canvas_tools))}]\n"
+        "---\nKeep reviewed source read-only and preserve human-review and publication boundaries.\n",
+    )
+    output = tmp_path / "distribution"
+    report = convert(
+        upstream, output,
+        {"upstream_ref": "main", "upstream_sha": "a" * 40, "channel": "edge"},
+        ROOT / "mappings",
+    )
+    assert not any(
+        item.get("code") == "unsupported-tool" and item.get("tool") in canvas_tools
+        for item in report["release_blockers"]
+    )
+    role = next((output / "codex-overlay/agents").glob("*code-review.toml"))
+    instructions = tomlkit.parse(role.read_text(encoding="utf-8"))["developer_instructions"]
+    assert "Keep reviewed source read-only and preserve human-review and publication boundaries." in instructions
+    assert "The upstream Code Review Canvas is unavailable in this port." in instructions
+    assert "continue the review in chat and review.md" in instructions
+
+
 def test_recursive_yaml_alias_is_rejected():
     with pytest.raises(PortError, match="Recursive YAML"):
         frontmatter("---\nmetadata: &cycle [*cycle]\n---\nbody")
