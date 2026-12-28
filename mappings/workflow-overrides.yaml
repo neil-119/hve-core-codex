@@ -7,6 +7,7 @@ overrides:
       - 5d454295a466a5d334344d9728f7366bba8254b062d4db918f9a812aa2eb8a6b
       - a6ebd05e19fe392db712ffd10aebdf6faaad282fea1c372b2a68909701569650
       - 6e9904edeebd88e5fbd1c81f3bd07f2aae75e21c01747b5a5c78069ba14bc98a
+      - 7e3b0d0120732934f0af4305215d5f21ec1ab0f98ceb9e0f014716fe1284b73c
     body_file: overrides/installer.md
     metadata_overrides:
       description: Decision-driven HVE Core installer for Codex with managed project or user scope, existing-install detection, validation, safe updates and uninstall guidance.
@@ -27,3 +28,8 @@ overrides:
       The reviewed rollback revision adds target verification and separate consent
       for working-tree deletion. The Codex workflow uses managed uninstall previews
       and preserves source checkouts and local customizations.
+      The reviewed v4.0.0 source adds focused Copilot plugins and live directory
+      marketplaces, including consent for cleanup of their settings. The managed
+      Codex route retains one registration per scope, per-file cleanup consent,
+      and uninstall previews. Focused Copilot plugins and directory aliases have
+      no counterpart in the full-mode Codex installer.
